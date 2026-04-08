@@ -133,14 +133,14 @@ osynic-sl -t sets -d "./sync/sets_dm.json" -o ./to_download
 
 ## ⚙️ Command Line Parameters
 
-| Parameter | Short | Default | Description |
-|-----------|-------|---------|-------------|
-| `--algorithm` | `-a` | `OSUDB` | Serialization algorithm selection |
-| `--json-type` | `-t` | `songs` | Output JSON format type |
-| `--path` | `-p` | *Auto-detect* | osu! installation directory path |
-| `--diff` | `-d` | - | Differential comparison file path |
-| `--output` | `-o` | `songs` | Output directory path |
-| `--help` | `-h` | - | Display help information |
+| Parameter     | Short | Default       | Description                       |
+| ------------- | ----- | ------------- | --------------------------------- |
+| `--algorithm` | `-a`  | `OSUDB`       | Serialization algorithm selection |
+| `--json-type` | `-t`  | `songs`       | Output JSON format type           |
+| `--path`      | `-p`  | *Auto-detect* | osu! installation directory path  |
+| `--diff`      | `-d`  | -             | Differential comparison file path |
+| `--output`    | `-o`  | `songs`       | Output directory path             |
+| `--help`      | `-h`  | -             | Display help information          |
 
 ### Parameter Details
 
@@ -253,7 +253,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-osynic_serializer = { version = "0.1.2", default-features = false, features = ["cli"] }
+osynic_serializer = { version = "0.1.3", default-features = false, features = ["cli"] }
 ```
 
 ### Core API

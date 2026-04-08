@@ -52,7 +52,6 @@ pub fn parse_song_id_list_with_mapper(songs: &[SongWithMapper]) -> Vec<u32> {
 // test module
 
 #[cfg(test)]
-
 mod tests {
     use super::*;
     use osynic_osudb::entity::osu::beatmap::Beatmap;
@@ -70,7 +69,7 @@ mod tests {
         assert_eq!(song.song_id, 1);
         assert_eq!(song.artist_name, "artist");
         assert_eq!(song.song_name, "title");
-        assert_eq!(song.no_video, false);
+        assert!(!song.no_video);
     }
 
     #[test]
@@ -96,11 +95,11 @@ mod tests {
         assert_eq!(songs[0].song_id, 1);
         assert_eq!(songs[0].artist_name, "artist1");
         assert_eq!(songs[0].song_name, "title1");
-        assert_eq!(songs[0].no_video, false);
+        assert!(!songs[0].no_video);
         assert_eq!(songs[1].song_id, 2);
         assert_eq!(songs[1].artist_name, "artist2");
         assert_eq!(songs[1].song_name, "title2");
-        assert_eq!(songs[1].no_video, true);
+        assert!(songs[1].no_video);
     }
 
     #[test]

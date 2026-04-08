@@ -180,7 +180,6 @@ pub fn open_osu_db(osu_db: &str) -> Result<OsuDB> {
 // test module
 
 #[cfg(test)]
-
 mod tests {
     use super::*;
 

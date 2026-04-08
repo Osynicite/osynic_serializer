@@ -41,7 +41,6 @@ pub fn diff_new_sets_by_sets(sets_old: &[u32], sets_new: &[u32]) -> Vec<u32> {
 // test module
 
 #[cfg(test)]
-
 mod tests {
     use super::*;
     use crate::types::Song;

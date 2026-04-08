@@ -1,6 +1,6 @@
-#![cfg(feature = "tui")]
+#![cfg(feature = "cli")]
 
-use clap::{Parser, ValueEnum};
+use clap::Parser;
 use osynic_serializer::commands::{
     diff_sets, diff_songs, serialize_by_folder, serialize_by_osu_db,
 };
@@ -12,13 +12,13 @@ use osynic_serializer::functions::storage::marked_save_to;
 use osynic_serializer::types::{Beatmapsets, SongWithMapper, SongsWithMapper};
 use std::path::{Path, PathBuf};
 
-#[derive(Debug, Clone, clap::ValueEnum)]
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
 enum Algorithm {
     Osudb,
     Folder,
 }
 
-#[derive(Debug, Clone, clap::ValueEnum)]
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
 enum JsonType {
     Songs,
     Sets,
@@ -27,11 +27,11 @@ enum JsonType {
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
 struct CliArgs {
-    #[arg(short, long, default_value = "osudb")]
-    algorithm: Algorithm,
+    #[arg(short, long)]
+    algorithm: Option<Algorithm>,
 
-    #[arg(short = 't', long, default_value = "songs")]
-    json_type: JsonType,
+    #[arg(short = 't', long)]
+    json_type: Option<JsonType>,
 
     #[arg(short, long)]
     path: Option<PathBuf>,
@@ -39,23 +39,52 @@ struct CliArgs {
     #[arg(short, long)]
     diff: Option<PathBuf>,
 
-    #[arg(short, long, default_value = "songs")]
-    output: PathBuf,
+    #[arg(short, long)]
+    output: Option<PathBuf>,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args = CliArgs::parse();
+    let mut args = CliArgs::parse();
 
-    let osu_dir = get_osu_directory(args.path)?;
-    validate_diff_file(&args.diff, &args.json_type)?;
+    // Interactive mode: prompt for missing parameters
+    println!("🎵 OsynicSerializer - Interactive Mode\n");
 
-    let songs = match args.algorithm {
+    // Select JSON type
+    if args.json_type.is_none() {
+        args.json_type = Some(prompt_json_type()?);
+    }
+
+    // Select algorithm
+    if args.algorithm.is_none() {
+        args.algorithm = Some(prompt_algorithm()?);
+    }
+
+    // Select osu! path
+    if args.path.is_none() {
+        args.path = Some(prompt_path()?);
+    }
+
+    // Validate path
+    let osu_dir = args.path.clone().ok_or("osu! path not found")?;
+
+    // Validate diff file if provided
+    validate_diff_file(&args.diff, &args.json_type.unwrap())?;
+
+    // Serialize beatmaps
+    let songs = (match args.algorithm.unwrap() {
         Algorithm::Osudb => serialize_by_osu_db(osu_dir.to_str().unwrap_or_default()),
         Algorithm::Folder => serialize_by_folder(osu_dir.to_str().unwrap_or_default()),
-    }?;
+    })?;
 
+    // Select output directory
+    if args.output.is_none() {
+        args.output = Some(prompt_output_path()?);
+    }
+
+    // Process diff if needed
     let is_diff = args.diff.is_some();
-    let json_type = args.json_type;
+    let json_type = args.json_type.unwrap();
+
     match json_type {
         JsonType::Sets => {
             let sets = Beatmapsets {
@@ -63,25 +92,87 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             };
             let result_data = process_diff_sets(sets, args.diff)?;
             println!(
-                "Total beatmapsets after diff: {}",
+                "\n✅ Total beatmapsets after diff: {}",
                 result_data.beatmapset_ids.len()
             );
-            save_sets_data(is_diff, &args.output, &result_data, args.algorithm)?;
+            save_sets_data(
+                is_diff,
+                &args.output.unwrap(),
+                &result_data,
+                args.algorithm.unwrap(),
+            )?;
         }
         JsonType::Songs => {
             let result_data = process_diff_songs(songs, args.diff)?;
-            println!("Total songs after diff: {}", result_data.songs.len());
-            save_songs_data(is_diff, &args.output, &result_data, args.algorithm)?;
+            println!("\n✅ Total songs after diff: {}", result_data.songs.len());
+            save_songs_data(
+                is_diff,
+                &args.output.unwrap(),
+                &result_data,
+                args.algorithm.unwrap(),
+            )?;
         }
     }
 
     Ok(())
 }
 
-fn get_osu_directory(user_path: Option<PathBuf>) -> Result<PathBuf, Box<dyn std::error::Error>> {
-    user_path
-        .or_else(|| check_osu_dir().then(|| PathBuf::from(get_osu_dir())))
-        .ok_or("osu! path not found".into())
+fn prompt_json_type() -> Result<JsonType, Box<dyn std::error::Error>> {
+    use inquire::Select;
+
+    let options = vec!["songs", "sets"];
+    let ans = Select::new("📋 Select output JSON type:", options).prompt()?;
+
+    Ok(match ans {
+        "songs" => JsonType::Songs,
+        "sets" => JsonType::Sets,
+        _ => JsonType::Songs,
+    })
+}
+
+fn prompt_algorithm() -> Result<Algorithm, Box<dyn std::error::Error>> {
+    use inquire::Select;
+
+    let options = vec!["osudb (Database - Recommended)", "folder (Direct scan)"];
+    let ans = Select::new("🔧 Select serialization algorithm:", options).prompt()?;
+
+    Ok(match ans {
+        "osudb (Database - Recommended)" => Algorithm::Osudb,
+        "folder (Direct scan)" => Algorithm::Folder,
+        _ => Algorithm::Osudb,
+    })
+}
+
+fn prompt_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
+    use inquire::Confirm;
+
+    let osu_path_detected = check_osu_dir();
+
+    if osu_path_detected {
+        let detected_path = get_osu_dir();
+        println!("\n📁 Detected osu! installation at: {}", detected_path);
+        let use_detected = Confirm::new("Use this path?").with_default(true).prompt()?;
+
+        if use_detected {
+            return Ok(PathBuf::from(detected_path));
+        }
+    }
+
+    // Manual input
+    use inquire::Text;
+    let path = Text::new("📁 Enter osu! installation path:").prompt()?;
+    Ok(PathBuf::from(path))
+}
+
+fn prompt_output_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
+    use inquire::Text;
+
+    let default_path = "./output";
+    let path = Text::new("📁 Enter output directory path:")
+        .with_default(default_path)
+        .prompt()?;
+
+    Ok(PathBuf::from(path))
 }
 
 fn validate_diff_file(
@@ -141,17 +232,15 @@ fn save_sets_data(
     let filename = format!(
         "{}{}_{}.json",
         diff_mark,
-        JsonType::Sets
-            .to_possible_value()
-            .unwrap_or_default()
-            .get_name(),
         match algorithm {
-            Algorithm::Osudb => "dm",
-            Algorithm::Folder => "m",
-        }
+            Algorithm::Osudb => "sets_dm",
+            Algorithm::Folder => "sets_m",
+        },
+        chrono::Local::now().format("%y%m%d%H%M%S")
     );
     let json = serde_json::to_string_pretty(data)?;
     marked_save_to(output_dir.to_str().unwrap_or_default(), &filename, &json)?;
+    println!("📄 Output file: {}/{}", output_dir.display(), filename);
     Ok(())
 }
 
@@ -165,16 +254,14 @@ fn save_songs_data(
     let filename = format!(
         "{}{}_{}.json",
         diff_mark,
-        JsonType::Songs
-            .to_possible_value()
-            .unwrap_or_default()
-            .get_name(),
         match algorithm {
-            Algorithm::Osudb => "dm",
-            Algorithm::Folder => "m",
-        }
+            Algorithm::Osudb => "songs_dm",
+            Algorithm::Folder => "songs_m",
+        },
+        chrono::Local::now().format("%y%m%d%H%M%S")
     );
     let json = serde_json::to_string_pretty(&data.songs)?;
     marked_save_to(output_dir.to_str().unwrap_or_default(), &filename, &json)?;
+    println!("📄 Output file: {}/{}", output_dir.display(), filename);
     Ok(())
 }

@@ -85,15 +85,55 @@ cargo install --path .
 
 ## 🚀 快速开始
 
+### ⚡ 交互式模式（推荐新手使用）
+
+最简单的使用方式 - 就像 Vite 一样，通过交互式提示进行操作！
+
+```bash
+# 只需输入命令，然后跟随提示进行选择
+osynic-sl
+
+# 或者只指定 JSON 类型，其他由提示完成
+osynic-sl -t songs
+
+# 或者只指定算法
+osynic-sl -a osudb
+```
+
+**交互流程示例：**
+```
+🎵 OsynicSerializer - Interactive Mode
+
+📋 Select output JSON type:
+❯ songs
+  sets
+
+🔧 Select serialization algorithm:
+❯ osudb (Database - Recommended)
+  folder (Direct scan)
+
+📁 Detected osu! installation at: C:\Users\YourName\AppData\Local\osu!
+Use this path? (y/n)
+❯ Yes
+
+📁 Enter output directory path: [./output]
+❯ (按 Enter 使用默认值)
+
+⏳ 正在处理...
+
+✅ Total songs after diff: 2450
+📄 Output file: ./output/songs_dm_250405125030.json
+```
+
 ### 基础用法
 
 #### 1. Songs 文件夹序列化
 ```bash
 # 序列化为 songs.json 格式
-osynic-sl -t songs -a FOLDER -o ./output
+osynic-sl -t songs -a folder -o ./output
 
 # 序列化为 sets.json 格式  
-osynic-sl -t sets -a FOLDER -o ./output
+osynic-sl -t sets -a folder -o ./output
 ```
 
 #### 2. osu!.db 文件序列化
@@ -133,14 +173,14 @@ osynic-sl -t sets -d "./sync/sets_dm.json" -o ./to_download
 
 ## ⚙️ 命令行参数详解
 
-| 参数 | 简写 | 默认值 | 说明 |
-|------|------|--------|------|
-| `--algorithm` | `-a` | `OSUDB` | 序列化算法选择 |
-| `--json-type` | `-t` | `songs` | 输出 JSON 格式类型 |
-| `--path` | `-p` | *自动检测* | osu! 安装目录路径 |
-| `--diff` | `-d` | - | 差量对比文件路径 |
-| `--output` | `-o` | `songs` | 输出目录路径 |
-| `--help` | `-h` | - | 显示帮助信息 |
+| 参数          | 简写 | 默认值     | 说明               |
+| ------------- | ---- | ---------- | ------------------ |
+| `--algorithm` | `-a` | `OSUDB`    | 序列化算法选择     |
+| `--json-type` | `-t` | `songs`    | 输出 JSON 格式类型 |
+| `--path`      | `-p` | *自动检测* | osu! 安装目录路径  |
+| `--diff`      | `-d` | -          | 差量对比文件路径   |
+| `--output`    | `-o` | `songs`    | 输出目录路径       |
+| `--help`      | `-h` | -          | 显示帮助信息       |
 
 ### 参数详细说明
 
@@ -253,7 +293,7 @@ OsynicSerializer 不仅是命令行工具，也是功能完整的 Rust 库。
 
 ```toml
 [dependencies]
-osynic_serializer = { version = "0.1.2", default-features = false, features = ["cli"] }
+osynic_serializer = { version = "0.1.3", default-features = false, features = ["cli"] }
 ```
 
 ### 核心 API

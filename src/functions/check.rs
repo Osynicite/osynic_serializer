@@ -15,16 +15,16 @@ pub fn check_songs_dir(osu_dir: &str) -> bool {
 
 // 函数：windows系统下，获取用户的用户名，然后判断osu的默认路径是否存在
 pub fn check_osu_dir() -> bool {
-    let username = whoami::username();
-    let path = format!("C:/Users/{username}/AppData/Local/osu!");
+    let username = whoami::username().unwrap_or_default();
+    let path = format!("C:/Users/{}/AppData/Local/osu!", username);
     let path = std::path::Path::new(&path);
 
     path.exists()
 }
 
 pub fn get_osu_dir() -> String {
-    let username = whoami::username();
-    let path = format!("C:/Users/{username}/AppData/Local/osu!");
+    let username = whoami::username().unwrap_or_default();
+    let path = format!("C:/Users/{}/AppData/Local/osu!", username);
     path
 }
 
@@ -39,7 +39,9 @@ pub fn check_songs_type(json: &str) -> bool {
     if json.is_array() {
         let json = match json.as_array() {
             Some(array) => array,
-            None => return false,
+            None => {
+                return false;
+            }
         };
         if !json.is_empty() {
             json[0]["song_id"].is_u64()
