@@ -1,0 +1,74 @@
+name: Bug report
+description: 报告可复现的解析、转换、差量、存储、CLI 或文档缺陷
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请勿上传包含个人信息、本地路径或真实成绩的 `osu!.db`、导出 JSON 或截图；
+        优先提供最小合成样本、目录/文件名或脱敏步骤。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，没有找到重复报告。
+          required: true
+        - label: 我没有在报告中附带真实数据库、带主机名的导出文件、账号令牌或其他敏感信息。
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本与提交
+      description: crate 版本或 commit SHA；CLI 请同时注明操作系统。
+      placeholder: "0.1.3 / commit abc1234"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 受影响部分
+      options:
+        - Rust API（OsuDB / folder 序列化）
+        - JSON 差量与输入校验
+        - 输出存储与文件名
+        - CLI 参数、交互或退出码
+        - 文档或示例
+        - CI / 构建 / 依赖
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 操作系统、rustc 版本、模式和 `--json-type`；交互问题请注明终端。
+      placeholder: "Windows 11, rustc 1.85.0, folder 模式, sets"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 给出最小且可重复的合成目录/文件名、命令或 Rust 代码片段（已脱敏）。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果与错误信息
+      description: 粘贴完整错误、panic 或退出码（先确认其中没有个人数据）。
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 可能相关的版本、输入形状、排查记录或拟议修复。
