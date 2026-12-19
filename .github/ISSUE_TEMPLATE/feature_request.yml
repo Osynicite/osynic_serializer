@@ -1,0 +1,50 @@
+name: Feature request
+description: 建议新的转换能力、CLI 行为、测试或文档改进
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题或缺口
+      description: 现在不能做什么？可附实际命令、代码或文档缺口。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议范围
+      description: 应该改什么，并明确不做什么（例如是否保持 JSON 字段与既有 CLI 参数兼容）。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 评审如何确认完成？请给出可离线验证的检查。
+      placeholder: |
+        - [ ] 临时目录/合成输入测试覆盖 ...
+        - [ ] README / CHANGELOG 已更新
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 领域
+      options:
+        - Rust API / 数据模型
+        - OsuDB / folder 序列化
+        - JSON 差量 / 校验
+        - CLI
+        - 测试 / CI
+        - 文档 / Agent 基础设施
+        - 其他
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 本请求不包含真实数据库、凭据或私人数据。
+          required: true
