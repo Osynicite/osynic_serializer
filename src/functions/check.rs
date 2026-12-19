@@ -22,15 +22,8 @@ pub fn default_osu_dir() -> Option<PathBuf> {
             return Some(PathBuf::from(local_app_data).join("osu!"));
         }
 
-        let username = whoami::username().ok()?;
-        if username.is_empty() {
-            return None;
-        }
-        Some(
-            PathBuf::from("C:/Users")
-                .join(username)
-                .join("AppData/Local/osu!"),
-        )
+        std::env::var_os("USERPROFILE")
+            .map(|profile| PathBuf::from(profile).join("AppData/Local/osu!"))
     }
 
     #[cfg(not(target_os = "windows"))]

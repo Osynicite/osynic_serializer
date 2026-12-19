@@ -22,7 +22,6 @@ path = "src/lib.rs"
 
 [dependencies]
 
-whoami = "2.1.1"
 sys-info =  "0.9.1"
 chrono = "0.4.44"
 serde = { version = "1.0.228", features = ["derive"] }

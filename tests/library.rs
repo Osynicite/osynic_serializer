@@ -119,7 +119,10 @@ fn non_utf8_directory_name_returns_an_error_instead_of_panicking() {
 
     let temp = TestDir::new("non-utf8");
     let bad_name = OsString::from_vec(vec![b'f', 0xff]);
-    std::fs::create_dir_all(temp.path().join("Songs").join(bad_name)).unwrap();
+    if std::fs::create_dir_all(temp.path().join("Songs").join(bad_name)).is_err() {
+        // Some filesystems (notably APFS) reject non-UTF-8 names before our code sees them.
+        return;
+    }
 
     let error = serialize_by_folder(temp.path()).expect_err("non-UTF-8 names should be reported");
     assert!(error.to_string().contains("Non-UTF-8"));
