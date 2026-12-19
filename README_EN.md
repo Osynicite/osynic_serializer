@@ -302,7 +302,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #### Differential Processing
 
 ```rust,no_run
-use osynic_serializer::commands::{diff_songs, diff_sets};
+use osynic_serializer::commands::{diff_songs, diff_sets, serialize_by_osu_db};
 use osynic_serializer::types::{SongsWithMapper, Beatmapsets};
 
 fn sync_beatmaps() -> Result<(), Box<dyn std::error::Error>> {
@@ -329,6 +329,7 @@ use osynic_serializer::functions::{
     parse::parse_song_id_list_with_mapper,
     storage::marked_save_to,
 };
+use osynic_serializer::commands::serialize_by_osu_db;
 
 fn custom_workflow() -> Result<(), Box<dyn std::error::Error>> {
     // 1. Check osu! installation

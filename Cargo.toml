@@ -14,6 +14,7 @@ repository = "https://github.com/osynicite/osynic_serializer"
 [[bin]]
 name = "osynic-sl"
 path = "src/main.rs"
+required-features = ["cli"]
 
 [lib]
 name = "osynic_serializer"
@@ -21,12 +22,11 @@ path = "src/lib.rs"
 
 [dependencies]
 
-whoami = "2.1.1"
 sys-info =  "0.9.1"
 chrono = "0.4.44"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
-osynic_osudb = "0.1.5"
+osynic_osudb = "0.1.7"
 
 clap = {version="4.6.0", features = ["derive"],optional = true}
 inquire = {version = "0.7", optional = true}

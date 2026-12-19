@@ -10,11 +10,16 @@ impl Error {
             inner: Box::new(kind),
         }
     }
+
+    /// Returns the underlying error category.
+    pub fn kind(&self) -> &ErrorKind {
+        &self.inner
+    }
 }
 
 impl std::fmt::Debug for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}", self.inner)
+        std::fmt::Display::fmt(self, f)
     }
 }
 
